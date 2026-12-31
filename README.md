@@ -72,7 +72,7 @@ flowchart LR
 - **Admin tools:** a review queue for uploaded papers, bulk uploads, and a pin-calibration mode where students can report misplaced map pins.
 - **Calendar sync:** each user gets a private iCalendar feed with a reminder 30 minutes before class.
 
-📓 Read the full **[engineering notes](./navilag-workthrough.md)**, including how we tracked down a Node.js DNS and IPv6 issue that broke database connections.
+📓 Read the full **[engineering notes](./navilag-workthrough.md)**, including how I tracked down a Node.js DNS and IPv6 issue that broke database connections.
 
 <img src="./assets/divider.svg" width="100%" alt="" />
 
@@ -88,10 +88,9 @@ flowchart LR
 
 ## Credits
 
-Built by **[Mustapha Adegbite](https://github.com/Genius-mu)**, Physics student at UNILAG.<br/>
-Backend and DNS debugging with **[Adekola Manasseh](https://github.com/mannietech15)**.
+Designed and built by **[Mustapha Adegbite](https://github.com/Genius-mu)**, Physics student at UNILAG.
 
-> The NaviLag source code is private. This repo is a public showcase.<br/>
+> The NaviLag source code is private. This repo is a public showcase, licensed under [CC BY-NC-ND 4.0](./LICENSE).<br/>
 > Spotted a wrong pin or a missing paper? Use the **Feedback** button in the app.
 
 <p align="center"><a href="https://navilag.vercel.app"><b>navilag.vercel.app →</b></a></p>

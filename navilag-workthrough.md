@@ -1,7 +1,7 @@
 # NaviLag: Engineering Notes
 
-How NaviLag is put together, plus the DNS issue we debugged along the way.
-Written by Mustapha Adegbite, with backend and debugging work alongside [Adekola Manasseh](https://github.com/mannietech15).
+How NaviLag is put together, plus a DNS issue I debugged along the way.
+Written by Mustapha Adegbite.
 
 ← [Back to the overview](./README.md)
 
@@ -48,7 +48,7 @@ When Node.js connects to a database host, it resolves the hostname through the o
 - **IPv6 before IPv4:** Node 17 and later can try IPv6 (`AAAA` records) before IPv4 (`A` records). On a network or driver that only works over IPv4, the IPv6 attempt hangs before falling back, which causes slow connections or timeouts.
 
 ### Diagnosing it
-We checked the lookup order and forced an IPv4 lookup to confirm the host resolved:
+I checked the lookup order and forced an IPv4 lookup to confirm the host resolved:
 
 ```typescript
 import dns from 'node:dns';
