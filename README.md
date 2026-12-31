@@ -1,66 +1,97 @@
-# NaviLag: Technical Implementation & Debugging Overview
+<img src="./assets/hero.svg" width="100%" alt="NaviLag — All of UNILAG. One app. Find any place, pass your tests, never miss a class." />
 
-This document provides a detailed breakdown of the architecture, backend development, database integrations, and the DNS diagnostics performed during debugging for the NaviLag platform.
+<p align="center">
+  <a href="https://navilag.vercel.app"><img src="https://img.shields.io/badge/Open_NaviLag-f2ff49?style=for-the-badge&logo=googlemaps&logoColor=171712&labelColor=f2ff49" alt="Open NaviLag" /></a>
+  <img src="https://img.shields.io/badge/Free-121210?style=for-the-badge" alt="Free" />
+  <img src="https://img.shields.io/badge/No_ads-121210?style=for-the-badge" alt="No ads" />
+  <img src="https://img.shields.io/badge/150%2B_students-121210?style=for-the-badge" alt="150+ students" />
+</p>
 
----
+<p align="center">
+  <img src="https://skillicons.dev/icons?i=nextjs" width="34" title="Next.js 16" alt="Next.js" />
+  <img src="https://skillicons.dev/icons?i=react" width="34" title="React 19" alt="React" />
+  <img src="https://skillicons.dev/icons?i=ts" width="34" title="TypeScript" alt="TypeScript" />
+  <img src="https://skillicons.dev/icons?i=tailwind" width="34" title="Tailwind CSS v4" alt="Tailwind CSS" />
+  <img src="https://skillicons.dev/icons?i=supabase" width="34" title="Supabase" alt="Supabase" />
+  <img src="https://skillicons.dev/icons?i=postgres" width="34" title="PostgreSQL" alt="PostgreSQL" />
+  <img src="https://skillicons.dev/icons?i=vercel" width="34" title="Vercel" alt="Vercel" />
+</p>
 
-## 🏗️ 1. Overall System Architecture
+<img src="./assets/screenshots/home.jpg" width="100%" alt="NaviLag home page" />
 
-NaviLag is built as a full-stack campus navigation and student utility platform using modern web technologies:
+## Why NaviLag
 
-*   **Framework & Frontend:** Next.js (App Router), React 19, TypeScript, Tailwind CSS, Framer Motion.
-*   **Backend Runtime:** Node.js server environment utilizing Next.js API Route Handlers.
-*   **Database & Authentication:** Supabase (PostgreSQL engine) managed via `@supabase/ssr` and custom Node API endpoints.
-*   **Map & Spatial System:** Leaflet / OpenStreetMap / CARTO tile services with real-time GPS tracking hooks (`useRouteTracking`, `routeGeometry`).
+Every year, thousands of freshers arrive at UNILAG and hit the same three problems:
 
----
+1. **They get lost.** Faculties, halls and lecture venues are spread across a big campus, and directions from strangers don't always agree.
+2. **They can't find past questions.** PDFs are scattered across WhatsApp groups, often blurry, mislabelled or paid for.
+3. **They miss classes.** Timetables change, venues are unfamiliar, and nothing reminds you.
 
-## 🛠️ 2. Summary of Implementations
+NaviLag puts the answer to all three in one place.
 
-### A. Authentication & User Management
-*   Built complete authentication flows: Sign In, Sign Up, Password Reset, and Google OAuth using custom components (`GoogleButton.tsx`).
-*   Implemented cookie-based SSR authentication sync using `@supabase/ssr` (`server.ts` & `client.ts`).
-*   Standardized the OAuth callback handler at `/app/auth/callback/route.ts`.
+<img src="./assets/divider.svg" width="100%" alt="" />
 
-### B. Timetable & Calendar Integration
-*   Created dynamic timetable generator hooks (`useTimetable.ts`) and UI views (`WeekView.tsx`).
-*   Developed a standard iCalendar/ICS export endpoint at `/app/api/timetable/[token]/route.ts` to allow synchronization with external apps (Apple Calendar, Google Calendar).
+## Features
 
-### C. Past Year Questions (PYQ) & Admin Portal
-*   Developed a robust PYQ indexing system organized by Faculty, Department, and Course Code.
-*   Built an admin management system (`CourseManager.tsx`) featuring queue moderation, bulk uploads, and preview modal handling.
+| | |
+|---|---|
+| 📍 **Campus map** | A 3D map of UNILAG with walking directions to halls, faculties, lecture venues, banks and food spots. |
+| 📄 **Past questions** | Real tests and exams, organised by faculty, course and session, plus lecture notes from course reps. |
+| 🗓️ **Timetable** | A countdown to your next class, directions to the venue, and a calendar feed for Google or Apple Calendar. |
+| 🧭 **Freshers guide** | Everything for week one: the first places to find, a screening checklist and tips from older students. |
+| 🏅 **Campus Explorer** | Check in at places, earn XP, keep a streak and unlock badges. |
+| 💬 **Feedback** | An in-app assistant, powered by [SAIM](https://sales-agent-jet.vercel.app), for questions and bug reports. |
 
-### D. Campus Navigation & Tracking HUD
-*   Integrated interactive campus mapping with custom tile layers.
-*   Added live route calculation, route geometry utilities (`routeGeometry.ts`), and HUD position tracking.
+<table>
+  <tr>
+    <td width="50%"><img src="./assets/screenshots/past-questions.jpg" alt="Past questions" /></td>
+    <td width="50%"><img src="./assets/screenshots/timetable.jpg" alt="Timetable" /></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="./assets/screenshots/course.jpg" alt="A course page with papers by session" /></td>
+    <td width="50%"><img src="./assets/screenshots/freshers.jpg" alt="Freshers guide" /></td>
+  </tr>
+</table>
 
----
+<img src="./assets/divider.svg" width="100%" alt="" />
 
-## 🌐 3. Deep-Dive: DNS & Database Connection Debugging
+## How it's built
 
-During database and backend connection troubleshooting (particularly with Supabase and local instances), DNS resolution issues frequently occur. Here is a breakdown of why this happens and how it was resolved.
+```mermaid
+flowchart LR
+  U([Student]) --> A[Next.js 16 App Router<br/>React 19 · TypeScript]
+  A --> M[MapLibre GL<br/>OpenFreeMap tiles]
+  A --> R[FOSSGIS pedestrian routing]
+  A --> S[(Supabase<br/>Postgres · Auth · Storage)]
+  A --> C[iCalendar feed<br/>/api/timetable/:token]
+  C --> G[Google / Apple Calendar]
+```
 
-### ❓ The Problem: DNS Resolution & Network Latency
-When a Node.js backend attempts to connect to a database host, it uses the OS's DNS resolution API via the native `dns` module.
-*   **Errors:** `ENOTFOUND` or `ECONNREFUSED` occur when Node cannot map a domain string to a valid IP address or tries to connect to an unreachable network address family.
-*   **The IPv6 vs. IPv4 Issue:** Modern Node.js versions (v17+) attempt IPv6 (`AAAA` records) resolution before IPv4 (`A` records). If the local environment or DB driver only listens on IPv4 (`127.0.0.1`), Node's initial IPv6 lookup (`::1`) times out before failing over, leading to connection latency or timeout errors.
+- **Map:** MapLibre GL with free OpenFreeMap vector tiles, pedestrian routing with road and straight-line fallbacks, and Fuse.js fuzzy search for places.
+- **Data and auth:** Supabase Postgres with row-level security, Google and email sign-in, and Storage for past-question PDFs.
+- **Admin tools:** a review queue for uploaded papers, bulk uploads, and a pin-calibration mode where students can report misplaced map pins.
+- **Calendar sync:** each user gets a private iCalendar feed with a reminder 30 minutes before class.
 
-### 🔍 How DNS Tools Were Used to Resolve This
+📓 Read the full **[engineering notes](./navilag-workthrough.md)**, including how we tracked down a Node.js DNS and IPv6 issue that broke database connections.
 
-#### 1. Diagnosing Host Resolution
-We used Node's built-in `dns` module to verify host resolution explicitly:
+<img src="./assets/divider.svg" width="100%" alt="" />
 
-```typescript
-import dns from 'node:dns';
+## Roadmap
 
-// Check default result order
-console.log('DNS Lookup Order:', dns.getDefaultResultOrder());
+- [x] 3D campus map with walking directions
+- [x] Past questions by faculty, course and session
+- [x] Timetable with calendar sync
+- [x] Freshers guide and lecture notes
+- [ ] Uploader accounts for students who run tutorials
+- [ ] Private tutorial rooms with shared PDFs and notes
+- [ ] Past questions for every faculty
 
-// Perform explicit IPv4 lookup verification
-dns.lookup('ebbflbnnozabqxuqocie.supabase.co', { family: 4 }, (err, address, family) => {
-  if (err) {
-    console.error('DNS Resolution Failed:', err.code);
-  } else {
-    console.log(`Resolved IPv4 Address: ${address} (Family: IPv${family})`);
-  }
-});
+## Credits
+
+Built by **[Mustapha Adegbite](https://github.com/Genius-mu)**, Physics student at UNILAG.<br/>
+Backend and DNS debugging with **[Adekola Manasseh](https://github.com/mannietech15)**.
+
+> The NaviLag source code is private. This repo is a public showcase.<br/>
+> Spotted a wrong pin or a missing paper? Use the **Feedback** button in the app.
+
+<p align="center"><a href="https://navilag.vercel.app"><b>navilag.vercel.app →</b></a></p>
